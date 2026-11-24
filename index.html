@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>TON 618 — Supermassive Black Hole Cinematic Experience</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2235%22 fill=%22black%22 stroke=%22%23ffaa33%22 stroke-width=%228%22/><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22none%22 stroke=%22%23ff7700%22 stroke-width=%222%22 opacity=%220.6%22/></svg>" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Space+Grotesk:wght@300;400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Import Map for Standalone Offline & Online Three.js Execution -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/vendor/three/three.module.js",
+      "three/addons/": "./js/vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- WebGL Canvas Layer -->
+  <div id="webgl-canvas-container"></div>
+
+  <!-- Long-Form Vertical Scroll Track -->
+  <div id="scroll-track"></div>
+
+  <!-- Cinematic User Interface Layer -->
+  <div class="ui-layer">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-wrapper">
+        <span class="brand-title font-cinzel">TON 618</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <!-- Roam the Void Camera Toggle -->
+        <button id="btn-free-roam" class="glass-pill btn-free-roam interactive font-sans" aria-label="Toggle Roam the Void" title="Toggle Roam the Void [F]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="22" y1="12" x2="18" y2="12"></line>
+            <line x1="6" y1="12" x2="2" y2="12"></line>
+            <line x1="12" y1="6" x2="12" y2="2"></line>
+            <line x1="12" y1="22" x2="12" y2="18"></line>
+          </svg>
+          <span id="btn-free-roam-text">ROAM THE VOID</span>
+        </button>
+
+        <!-- Cosmic Ambient Sound Toggle -->
+        <button id="btn-audio" class="btn-icon interactive" aria-label="Toggle Cosmic Sound" title="Toggle Cosmic Ambience">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button id="btn-fullscreen" class="btn-icon interactive" aria-label="Toggle Fullscreen" title="Toggle Fullscreen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Stage Typography / Telemetry Overlays -->
+    <main class="scene-content-wrapper">
+      <!-- Hero View (Used for Scene 01 and Scene 07) -->
+      <div id="scene-hero" class="scene-center" style="display: flex; flex-direction: column; align-items: center;">
+        <div id="hero-stage-label" class="stage-badge font-sans">EXPEDITION // 01</div>
+        <h1 id="hero-title" class="scene-hero-title font-cinzel glow-gold">TON 618</h1>
+        <p id="hero-subtitle" class="scene-hero-subtitle font-sans">SUPERMASSIVE SINGULARITY</p>
+        
+        <!-- Replay Expedition Control (Active on Scene 07) -->
+        <button id="btn-replay" class="glass-pill btn-replay interactive font-sans" style="display: none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffaa33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>REPLAY EXPEDITION</span>
+        </button>
+      </div>
+
+      <!-- Telemetry Display (Active for Scenes 02 through 06) — ZERO CARD BACKGROUND -->
+      <div id="scene-telemetry" class="scene-side" style="display: none;">
+        <div class="telemetry-clean">
+          <div id="card-stage-info" class="card-stage-info font-sans">STAGE 02 / 07 • 620,000 km</div>
+          <h2 id="card-title" class="card-title font-cinzel">POLAR INCURSION</h2>
+          <div id="card-subtitle" class="card-subtitle font-sans">DIVING INTO GRAVITATIONAL WELL</div>
+          <p id="card-desc" class="card-desc font-sans">HIGH-INCLINATION DESCENT OVER ACCRETION VORTEX</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Free Roam Telemetry HUD Overlay -->
+    <div id="free-roam-hud" class="free-roam-hud interactive" style="display: none;">
+      <div class="hud-top-bar">
+        <div class="hud-status">
+          <span class="hud-status-dot"></span>
+          <span class="hud-status-title font-sans">ROAM THE VOID ACTIVE</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-copy-coords" class="hud-btn font-sans" title="Copy Three.js Coordinates to Clipboard">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="btn-copy-text">COPY COORDS</span>
+          </button>
+          <button id="btn-hide-all" class="hud-btn font-sans" title="Hide All UI & Text [H]" aria-label="Hide All UI and Buttons">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <span>HIDE ALL</span>
+          </button>
+          <button id="btn-exit-roam" class="hud-btn-close font-sans" title="Exit Roam the Void [F]">✕</button>
+        </div>
+      </div>
+
+      <div class="hud-content font-sans">
+        <div class="hud-row">
+          <span class="hud-label">CAM POSITION [X, Y, Z]</span>
+          <span id="hud-cam-pos" class="hud-val">X: 0.00 &nbsp; Y: 0.00 &nbsp; Z: 0.00</span>
+        </div>
+        <div class="hud-row">
+          <span class="hud-label">LOOKING AT TARGET [X, Y, Z]</span>
+          <span id="hud-cam-lookat" class="hud-val">X: 0.00 &nbsp; Y: 0.00 &nbsp; Z: 0.00</span>
+        </div>
+        <div class="hud-row">
+          <span class="hud-label">CAM ANGLES [PITCH, YAW, ROLL]</span>
+          <span id="hud-cam-angles" class="hud-val">P: 0.0° &nbsp; Y: 0.0° &nbsp; R: 0.0°</span>
+        </div>
+        <div class="hud-metrics-split">
+          <div class="hud-subitem">
+            <span class="hud-label">DISTANCE TO VOID</span>
+            <span id="hud-cam-dist" class="hud-val">0.00 units</span>
+          </div>
+          <div class="hud-subitem">
+            <span class="hud-label">FIELD OF VIEW</span>
+            <span id="hud-cam-fov" class="hud-val">45.0°</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-key-guide font-sans">
+        <span><kbd>L-Drag</kbd> Look</span>
+        <span><kbd>R-Drag</kbd> Pan</span>
+        <span><kbd>Wheel</kbd> Dolly</span>
+        <span><kbd>W A S D</kbd> Fly</span>
+        <span><kbd>Q / E</kbd> Alt</span>
+        <span><kbd>Shift</kbd> Speed</span>
+        <span><kbd>H</kbd> Hide All</span>
+        <span><kbd>F</kbd> Exit</span>
+      </div>
+    </div>
+
+    <!-- Floating Pill to Restore UI when hidden in Roam the Void -->
+    <button id="btn-restore-all" class="glass-pill hud-floating-pill interactive font-sans" style="display: none;" title="Show UI [H]">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span>SHOW UI [H]</span>
+    </button>
+
+    <!-- Scroll Indicator Pill in Scene 01 -->
+    <div id="scroll-indicator-pill" class="scroll-indicator-pill interactive">
+      <span class="font-sans" style="font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7);">
+        Scroll to Descend
+      </span>
+      <div class="scroll-mouse-icon">
+        <div class="scroll-wheel-dot"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Footer -->
+    <footer class="bottom-footer">
+      <!-- Chapter Track Navigation Dots -->
+      <div class="glass-panel chapter-nav-dots interactive">
+        <button class="chapter-dot-btn" data-stage="0" aria-label="Scene 01: The Distant Encounter" title="Scene 01: The Distant Encounter">
+          <div class="chapter-dot active"></div>
+        </button>
+        <button class="chapter-dot-btn" data-stage="1" aria-label="Scene 02: Polar Incursion" title="Scene 02: Polar Incursion">
+          <div class="chapter-dot"></div>
+        </button>
+        <button class="chapter-dot-btn" data-stage="2" aria-label="Scene 03: Disc Rim Flyby" title="Scene 03: Disc Rim Flyby">
+          <div class="chapter-dot"></div>
+        </button>
+        <button class="chapter-dot-btn" data-stage="3" aria-label="Scene 04: Orbital Precession" title="Scene 04: Orbital Precession">
+          <div class="chapter-dot"></div>
+        </button>
+        <button class="chapter-dot-btn" data-stage="4" aria-label="Scene 05: Photon Sphere" title="Scene 05: Photon Sphere">
+          <div class="chapter-dot"></div>
+        </button>
+        <button class="chapter-dot-btn" data-stage="5" aria-label="Scene 06: Event Horizon Close-up" title="Scene 06: Event Horizon Close-up">
+          <div class="chapter-dot"></div>
+        </button>
+        <button class="chapter-dot-btn" data-stage="6" aria-label="Scene 07: Final Vista" title="Scene 07: Final Vista">
+          <div class="chapter-dot"></div>
+        </button>
+      </div>
+
+      <!-- Expedition Progress Readout -->
+      <div class="glass-panel progress-readout font-sans">
+        <span id="progress-percentage" class="progress-value">00%</span>
+        <span style="opacity: 0.3;">//</span>
+        <span>EXPEDITION</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- High-Fidelity Loading Screen -->
+  <div id="loading-overlay">
+    <!-- Star backdrop -->
+    <div style="position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255, 170, 51, 0.08) 0%, rgba(1, 1, 3, 0.95) 75%); pointer-events: none;"></div>
+
+    <div style="position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center;">
+      <!-- Glowing Circular Photon Ring Loader -->
+      <div class="loader-ring-wrapper">
+        <div class="loader-outer-halo"></div>
+        <svg style="width: 100%; height: 100%; transform: rotate(-90deg);" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="2"></circle>
+          <circle id="loader-progress-arc" cx="50" cy="50" r="44" fill="none" stroke="url(#goldGradient)" stroke-width="3.5" stroke-dasharray="276" stroke-dashoffset="276" stroke-linecap="round" style="transition: stroke-dashoffset 0.3s ease-out;"></circle>
+          <defs>
+            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff2cf"></stop>
+              <stop offset="50%" stop-color="#ffaa33"></stop>
+              <stop offset="100%" stop-color="#ff5500"></stop>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <!-- Inner Event Horizon Void -->
+        <div class="loader-void">
+          <span id="loader-percentage-text" class="loader-percentage font-sans">0%</span>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <h1 class="loader-title font-cinzel glow-gold">TON 618</h1>
+      <div class="loader-subtitle font-sans">INITIALIZING GRAVITY FIELD...</div>
+      <div id="loader-status-text" class="loader-status font-sans">ACQUIRING GRAVITATIONAL METRIC</div>
+    </div>
+  </div>
+
+  <!-- Main ES Module Script -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
