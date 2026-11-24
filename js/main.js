@@ -819,7 +819,7 @@ export class TheiaPrimeApp {
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(width, height);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.02;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.container.appendChild(this.renderer.domElement);
@@ -859,9 +859,9 @@ export class TheiaPrimeApp {
     );
 
     // Tuned bloom to give the center a rich, balanced glow without blowing out the void
-    const bloomStrength = isMobile ? 0.42 : 0.58;
-    const bloomRadius = 0.35;
-    const bloomThreshold = 0.65;
+    const bloomStrength = isMobile ? 0.38 : 0.50;
+    const bloomRadius = 0.32;
+    const bloomThreshold = 0.68;
     this.bloomPass = new UnrealBloomPass(bloomRes, bloomStrength, bloomRadius, bloomThreshold);
     this.composer.addPass(this.bloomPass);
 
@@ -1007,7 +1007,7 @@ export class TheiaPrimeApp {
         const boostMaterial = (mat) => {
           if (!mat) return;
           if (mat.emissiveIntensity !== undefined) {
-            mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 1.15);
+            mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 1.10);
           }
           if (mat.isPointsMaterial) {
             if (mat.size) mat.size *= 1.15;
