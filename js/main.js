@@ -641,6 +641,122 @@ class FreeRoamController {
 }
 
 /* ==========================================================================
+   CINEMATIC COSMIC CURSOR
+   Dual-layer singularity dot + trailing gravitational lensing photon ring
+   ========================================================================== */
+class CosmicCursor {
+  constructor() {
+    this.dot = document.getElementById('cursor-dot');
+    this.ring = document.getElementById('cursor-ring');
+    if (!this.dot || !this.ring) return;
+
+    this.mouseX = window.innerWidth / 2;
+    this.mouseY = window.innerHeight / 2;
+    this.ringX = this.mouseX;
+    this.ringY = this.mouseY;
+    this.isVisible = false;
+    this.isHovering = false;
+    this.isDown = false;
+    this.isRoam = false;
+
+    this.initEvents();
+    this.startLoop();
+  }
+
+  initEvents() {
+    window.addEventListener('mousemove', (e) => {
+      this.mouseX = e.clientX;
+      this.mouseY = e.clientY;
+
+      if (!this.isVisible) {
+        this.isVisible = true;
+        this.dot.style.opacity = '1';
+        this.ring.style.opacity = '1';
+      }
+
+      this.dot.style.transform = `translate3d(${this.mouseX}px, ${this.mouseY}px, 0)`;
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      this.isVisible = false;
+      this.dot.style.opacity = '0';
+      this.ring.style.opacity = '0';
+    });
+
+    document.addEventListener('mouseenter', () => {
+      this.isVisible = true;
+      this.dot.style.opacity = '1';
+      this.ring.style.opacity = '1';
+    });
+
+    window.addEventListener('mousedown', () => {
+      this.isDown = true;
+      this.ring.classList.add('cursor-active');
+      this.dot.classList.add('cursor-active');
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.isDown = false;
+      this.ring.classList.remove('cursor-active');
+      this.dot.classList.remove('cursor-active');
+    });
+
+    // Detect hover on interactive elements
+    const checkInteractive = (target) => {
+      if (!target || target === document || target === document.body) return false;
+      return !!(
+        target.closest('button') ||
+        target.closest('a') ||
+        target.closest('.interactive') ||
+        target.closest('.glass-pill') ||
+        target.closest('.chapter-dot-btn') ||
+        target.closest('.scroll-pill') ||
+        target.closest('.hud-btn-close') ||
+        target.closest('#scroll-indicator-pill') ||
+        target.tagName === 'BUTTON' ||
+        target.tagName === 'A'
+      );
+    };
+
+    window.addEventListener('mouseover', (e) => {
+      const isInteractive = checkInteractive(e.target);
+      if (isInteractive && !this.isHovering) {
+        this.isHovering = true;
+        this.ring.classList.add('cursor-hover');
+        this.dot.classList.add('cursor-hover');
+      } else if (!isInteractive && this.isHovering) {
+        this.isHovering = false;
+        this.ring.classList.remove('cursor-hover');
+        this.dot.classList.remove('cursor-hover');
+      }
+    }, { passive: true });
+  }
+
+  setFreeRoam(active) {
+    this.isRoam = active;
+    if (this.ring) {
+      this.ring.classList.toggle('cursor-roam', active);
+    }
+  }
+
+  startLoop() {
+    const animate = () => {
+      // Smooth lerp for outer photon ring inertia
+      const ease = 0.20;
+      this.ringX += (this.mouseX - this.ringX) * ease;
+      this.ringY += (this.mouseY - this.ringY) * ease;
+
+      if (this.ring) {
+        this.ring.style.transform = `translate3d(${this.ringX}px, ${this.ringY}px, 0)`;
+      }
+
+      requestAnimationFrame(animate);
+    };
+    requestAnimationFrame(animate);
+  }
+}
+
+/* ==========================================================================
    MAIN GARGANTUA APPLICATION
    ========================================================================== */
 export class TheiaPrimeApp {
@@ -648,6 +764,7 @@ export class TheiaPrimeApp {
     this.container = document.getElementById('webgl-canvas-container');
     this.scrollTrack = document.getElementById('scroll-track');
     this.audio = new CosmicAudioEngine();
+    this.cursor = new CosmicCursor();
 
     this.clock = new THREE.Clock();
     this.targetProgress = 0;
@@ -1168,6 +1285,7 @@ fov: ${d.fov.toFixed(1)},
     if (btnText) btnText.innerText = active ? 'EXIT THE VOID' : 'ROAM THE VOID';
     if (container) container.classList.toggle('free-roam-mode', active);
     document.body.classList.toggle('free-roam-active', active);
+    if (this.cursor) this.cursor.setFreeRoam(active);
 
     if (active) {
       // Snap camera directly to pure spline coordinates without mouse parallax jitter
