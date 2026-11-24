@@ -29,7 +29,7 @@ def run():
     with socketserver.TCPServer(("", PORT), handler) as httpd:
         url = f"http://localhost:{PORT}/"
         print(f"\n==================================================")
-        print(f"  TON 618 — Black Hole Cinematic Experience")
+        print(f"  GARGANTUA — Black Hole Cinematic Experience")
         print(f"  Running locally at: {url}")
         print(f"==================================================\n")
         

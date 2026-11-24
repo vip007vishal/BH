@@ -7,12 +7,12 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 /* ==========================================================================
-   SCENE STAGES DATA (TON 618 Singularity Journey)
+   SCENE STAGES DATA (Gargantua Singularity Journey)
    ========================================================================== */
 const STAGES = [
   {
     index: 0,
-    title: 'TON 618',
+    title: 'GARGANTUA',
     subtitle: 'SUPERMASSIVE SINGULARITY',
     desc: 'ROTATIONAL FRAME-DRAGGING PARAMETER a/M = 0.998',
     stageLabel: 'EXPEDITION // 01',
@@ -72,7 +72,7 @@ const STAGES = [
   },
   {
     index: 6,
-    title: 'TON 618',
+    title: 'GARGANTUA',
     subtitle: 'BEYOND THE KNOWN.',
     desc: 'DEEP SPACE EXPEDITION ARCHIVED — GRAVITY STABILIZED',
     stageLabel: 'EXPEDITION CONCLUDED // 07',
@@ -641,7 +641,7 @@ class FreeRoamController {
 }
 
 /* ==========================================================================
-   MAIN TON 618 APPLICATION
+   MAIN GARGANTUA APPLICATION
    ========================================================================== */
 export class TheiaPrimeApp {
   constructor() {
@@ -748,23 +748,7 @@ export class TheiaPrimeApp {
     this.bloomPass = new UnrealBloomPass(bloomRes, bloomStrength, bloomRadius, bloomThreshold);
     this.composer.addPass(this.bloomPass);
 
-    // Pitch-black event horizon core occlusion pass:
-    // Overwrites any bloom spillover/leakage inside the event horizon radius with pure unlit black
-    this.coreScene = new THREE.Scene();
-    const coreGeom = new THREE.SphereGeometry(4.985, 64, 64);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: 0x000000,
-      side: THREE.DoubleSide,
-      depthTest: true,
-      depthWrite: true,
-    });
-    this.coreMesh = new THREE.Mesh(coreGeom, coreMat);
-    this.coreScene.add(this.coreMesh);
 
-    this.corePass = new RenderPass(this.coreScene, this.camera);
-    this.corePass.clear = false;
-    this.corePass.clearDepth = false;
-    this.composer.addPass(this.corePass);
 
     this.vignettePass = new ShaderPass(VignetteShader);
     this.composer.addPass(this.vignettePass);
@@ -896,8 +880,8 @@ export class TheiaPrimeApp {
       (gltf) => {
         const root = gltf.scene.getObjectByName('BlackHole_Gargantua_Style') || gltf.scene;
 
-        console.log('[TON 618] GLB loaded successfully.');
-        console.log('[TON 618] Root node:', root.name, 'Scale:', root.scale.toArray(), 'Rotation:', root.rotation.toArray());
+        console.log('[Gargantua] GLB loaded successfully.');
+        console.log('[Gargantua] Root node:', root.name, 'Scale:', root.scale.toArray(), 'Rotation:', root.rotation.toArray());
 
         let meshCount = 0;
         let pointsCount = 0;
@@ -909,7 +893,7 @@ export class TheiaPrimeApp {
             mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 1.15);
           }
           if (mat.isPointsMaterial) {
-            if (mat.size) mat.size *= 1.1;
+            if (mat.size) mat.size *= 1.15;
             if (circleTexture) mat.map = circleTexture;
             mat.transparent = true;
             mat.blending = THREE.AdditiveBlending;
@@ -920,101 +904,15 @@ export class TheiaPrimeApp {
           }
         };
 
-        // Retain original materials while ensuring circular particle rendering and dense particle bands
+        // Retain original materials while ensuring circular particle rendering and gentle glow
         root.traverse((child) => {
           if (child.isMesh) {
             meshCount++;
             child.frustumCulled = false;
-            if (child.name === 'EventHorizon') {
-              child.material = new THREE.MeshBasicMaterial({
-                color: 0x000000,
-                side: THREE.DoubleSide,
-                depthWrite: true,
-                depthTest: true,
-              });
-              child.renderOrder = 0;
-
-              // Clone exact GLTF event horizon mesh for post-bloom core occlusion pass
-              const coreOccMesh = new THREE.Mesh(
-                child.geometry,
-                new THREE.MeshBasicMaterial({
-                  color: 0x000000,
-                  side: THREE.DoubleSide,
-                  depthTest: true,
-                  depthWrite: true,
-                })
-              );
-              coreOccMesh.scale.set(root.scale.x * 1.001, root.scale.y * 1.001, root.scale.z * 1.001);
-              coreOccMesh.rotation.copy(root.rotation);
-              coreOccMesh.renderOrder = 999;
-              while (this.coreScene.children.length > 0) {
-                this.coreScene.remove(this.coreScene.children[0]);
-              }
-              this.coreScene.add(coreOccMesh);
-              return;
-            }
             if (Array.isArray(child.material)) child.material.forEach(boostMaterial);
             else boostMaterial(child.material);
           } else if (child.isPoints) {
             child.frustumCulled = false;
-
-            // Multiply model accretion disk particles (dense relativistic plasma stream)
-            if (child.geometry && child.geometry.attributes.position) {
-              const factor = 4; // 4x model particle density: 15,000 -> 60,000 per band (600,000 total)
-              const origPos = child.geometry.attributes.position;
-              const origCol = child.geometry.attributes.color;
-              const origCount = origPos.count;
-              const newCount = origCount * factor;
-
-              const newPos = new Float32Array(newCount * 3);
-              const colSize = origCol ? origCol.itemSize : 0;
-              const newCol = origCol ? new Float32Array(newCount * colSize) : null;
-
-              newPos.set(origPos.array);
-              if (origCol) newCol.set(origCol.array);
-
-              let writePosIdx = origCount * 3;
-              let writeColIdx = origCount * colSize;
-
-              for (let copy = 1; copy < factor; copy++) {
-                for (let i = 0; i < origCount; i++) {
-                  const x = origPos.getX(i);
-                  const y = origPos.getY(i);
-                  const z = origPos.getZ(i);
-
-                  const r = Math.sqrt(x * x + z * z);
-                  const theta = Math.atan2(z, x);
-
-                  const angleJitter = (Math.random() - 0.5) * 0.12;
-                  const rJitter = (Math.random() - 0.5) * 0.028 * r;
-                  const yJitter = (Math.random() - 0.5) * 0.035;
-
-                  const newR = Math.max(0.5, r + rJitter);
-                  const newTheta = theta + angleJitter;
-
-                  newPos[writePosIdx++] = Math.cos(newTheta) * newR;
-                  newPos[writePosIdx++] = y + yJitter;
-                  newPos[writePosIdx++] = Math.sin(newTheta) * newR;
-
-                  if (origCol) {
-                    const brightnessVar = 0.8 + Math.random() * 0.4;
-                    for (let c = 0; c < colSize; c++) {
-                      if (c === 3) {
-                        newCol[writeColIdx++] = origCol.array[i * colSize + c];
-                      } else {
-                        newCol[writeColIdx++] = Math.min(1.0, origCol.array[i * colSize + c] * brightnessVar);
-                      }
-                    }
-                  }
-                }
-              }
-
-              child.geometry.setAttribute('position', new THREE.BufferAttribute(newPos, 3));
-              if (origCol) {
-                child.geometry.setAttribute('color', new THREE.BufferAttribute(newCol, colSize));
-              }
-            }
-
             const applyPoints = (m) => {
               boostMaterial(m);
               if (m) {
@@ -1034,13 +932,13 @@ export class TheiaPrimeApp {
           }
         });
 
-        console.log(`[TON 618] Verified ${meshCount} meshes and ~${pointsCount} particle points.`);
+        console.log(`[Gargantua] Verified ${meshCount} meshes and ~${pointsCount} particle points.`);
 
         // Setup AnimationMixer for DiskRotation (24s clip)
         this.mixer = new THREE.AnimationMixer(gltf.scene);
         if (gltf.animations && gltf.animations.length > 0) {
           const clip = gltf.animations.find((c) => c.name === 'DiskRotation') || gltf.animations[0];
-          console.log(`[TON 618] Activating animation '${clip.name}' (${clip.duration.toFixed(1)}s)`);
+          console.log(`[Gargantua] Activating animation '${clip.name}' (${clip.duration.toFixed(1)}s)`);
           const action = this.mixer.clipAction(clip);
           action.setLoop(THREE.LoopRepeat, Infinity);
           action.play();
@@ -1076,12 +974,12 @@ export class TheiaPrimeApp {
         if (statusText) {
           if (pct < 25) statusText.innerText = 'ACQUIRING GRAVITATIONAL METRIC';
           else if (pct < 50) statusText.innerText = 'PARSING ACCRETION DISK (28 SHELLS)';
-          else if (pct < 75) statusText.innerText = 'ALIGNING ACCRETION PARTICLES (600,000 PTS)';
+          else if (pct < 75) statusText.innerText = 'ALIGNING PARTICLES (150,000 PTS)';
           else statusText.innerText = 'STABILIZING PHOTON ORBITS';
         }
       },
       (err) => {
-        console.error('[TON 618] Error loading model:', err);
+        console.error('[Gargantua] Error loading model:', err);
         if (statusText) statusText.innerText = 'LOAD ERROR: ' + err.message;
       }
     );
