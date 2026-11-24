@@ -1,0 +1,7 @@
+# Dependencies & Temp directories
+.temp_chrome*
+.vscode/
+
+# Verification screenshots & archive
+*.png
+*.zip

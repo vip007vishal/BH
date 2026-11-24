@@ -861,7 +861,7 @@ export class TheiaPrimeApp {
     // Tuned bloom to give the center a rich, balanced glow without blowing out the void
     const bloomStrength = isMobile ? 0.38 : 0.50;
     const bloomRadius = 0.32;
-    const bloomThreshold = 0.68;
+    const bloomThreshold = 0.128;
     this.bloomPass = new UnrealBloomPass(bloomRes, bloomStrength, bloomRadius, bloomThreshold);
     this.composer.addPass(this.bloomPass);
 
