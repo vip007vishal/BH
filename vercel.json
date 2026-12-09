@@ -1,0 +1,15 @@
+{
+  "framework": null,
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/models/(.*)\\.glb",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "model/gltf-binary"
+        }
+      ]
+    }
+  ]
+}
